@@ -4,6 +4,7 @@ export type OnboardingStep = "profile" | "services" | "agent" | "done";
 
 export interface ServiceDraft {
   id: string; // local draft id
+  savedId?: string; // services.id once saved to the DB
   name: string;
   description: string;
   durationMinutes: number;
@@ -28,6 +29,13 @@ interface OnboardingState {
   setProfile: (profile: Partial<OnboardingState["profile"]>) => void;
   addService: (service: ServiceDraft) => void;
   removeService: (id: string) => void;
+  markServiceSaved: (id: string, savedId: string) => void;
+  hydrate: (state: {
+    step?: OnboardingStep;
+    profile?: Partial<OnboardingState["profile"]>;
+    services?: ServiceDraft[];
+    agent?: Partial<OnboardingState["agent"]>;
+  }) => void;
   setAgent: (agent: Partial<OnboardingState["agent"]>) => void;
 }
 
@@ -44,6 +52,17 @@ export const useOnboardingStore = create<OnboardingState>((set) => ({
     set((s) => ({ services: [...s.services, service] })),
   removeService: (id) =>
     set((s) => ({ services: s.services.filter((sv) => sv.id !== id) })),
+  markServiceSaved: (id, savedId) =>
+    set((s) => ({
+      services: s.services.map((sv) => (sv.id === id ? { ...sv, savedId } : sv)),
+    })),
+  hydrate: ({ step, profile, services, agent }) =>
+    set((s) => ({
+      step: step ?? s.step,
+      services: services ?? s.services,
+      profile: { ...s.profile, ...profile },
+      agent: { ...s.agent, ...agent },
+    })),
   setAgent: (agent) =>
     set((s) => ({ agent: { ...s.agent, ...agent } })),
 }));

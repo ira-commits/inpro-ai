@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
-import { useOnboardingStore } from "@/store/onboarding";
+import { useEffect, useState } from "react";
+import { useOnboardingStore, type OnboardingStep, type ServiceDraft } from "@/store/onboarding";
 import { StepIndicator } from "./step-indicator";
 import { ProfileStep } from "./profile-step";
 import { ServicesStep } from "./services-step";
@@ -23,27 +23,38 @@ const STEP_TITLES: Record<string, { title: string; subtitle: string }> = {
 };
 
 interface OnboardingShellProps {
+  /** What the server already has saved, so the wizard resumes instead of restarting */
+  initial: {
+    step: OnboardingStep;
+    profile?: { slug: string; headline: string; bio: string; timezone: string };
+    services: ServiceDraft[];
+  };
   suggestedSlug?: string;
   avatarUrl?: string | null;
   fullName?: string | null;
 }
 
 export function OnboardingShell({
+  initial,
   suggestedSlug = "",
   avatarUrl,
   fullName,
 }: OnboardingShellProps) {
-  const { step, setProfile } = useOnboardingStore();
+  const { step, hydrate } = useOnboardingStore();
+  const [ready, setReady] = useState(false);
 
-  // Pre-fill slug from LinkedIn name on first mount
+  // Load saved progress on first mount; fall back to a slug from the LinkedIn name
   useEffect(() => {
-    if (suggestedSlug) {
-      setProfile({ slug: suggestedSlug });
-    }
+    hydrate({
+      step: initial.step,
+      profile: initial.profile ?? (suggestedSlug ? { slug: suggestedSlug } : undefined),
+      services: initial.services,
+    });
+    setReady(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (step === "done") return null;
+  if (!ready || step === "done") return null;
 
   const { title, subtitle } = STEP_TITLES[step];
 

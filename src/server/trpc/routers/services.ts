@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { createTRPCRouter, protectedProcedure } from "../trpc";
 import { services, consultants } from "@/server/db/schema";
 import { TRPCError } from "@trpc/server";
@@ -52,18 +52,33 @@ export const servicesRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input }) => {
       const { id, ...data } = input;
+      const consultant = await ctx.db.query.consultants.findFirst({
+        where: eq(consultants.userId, ctx.user.id),
+      });
+      if (!consultant) throw new TRPCError({ code: "NOT_FOUND" });
+
+      // Scope to the caller's own services
       const [updated] = await ctx.db
         .update(services)
         .set(data)
-        .where(eq(services.id, id))
+        .where(and(eq(services.id, id), eq(services.consultantId, consultant.id)))
         .returning();
+      if (!updated) throw new TRPCError({ code: "NOT_FOUND" });
       return updated;
     }),
 
   delete: protectedProcedure
     .input(z.object({ id: z.string().uuid() }))
     .mutation(async ({ ctx, input }) => {
-      await ctx.db.delete(services).where(eq(services.id, input.id));
+      const consultant = await ctx.db.query.consultants.findFirst({
+        where: eq(consultants.userId, ctx.user.id),
+      });
+      if (!consultant) throw new TRPCError({ code: "NOT_FOUND" });
+
+      // Scope to the caller's own services
+      await ctx.db
+        .delete(services)
+        .where(and(eq(services.id, input.id), eq(services.consultantId, consultant.id)));
       return { success: true };
     }),
 });

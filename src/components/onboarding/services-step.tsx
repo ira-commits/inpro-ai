@@ -97,11 +97,24 @@ function ServiceForm({
 }
 
 export function ServicesStep() {
-  const { services, addService, removeService, setStep } = useOnboardingStore();
+  const { services, addService, removeService, markServiceSaved, setStep } =
+    useOnboardingStore();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
   const createService = trpc.services.create.useMutation();
+  const deleteService = trpc.services.delete.useMutation();
+
+  async function handleRemove(s: ServiceDraft) {
+    setError("");
+    try {
+      // Already saved (e.g. user went Back, or resumed onboarding) → delete it too
+      if (s.savedId) await deleteService.mutateAsync({ id: s.savedId });
+      removeService(s.id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't remove that service");
+    }
+  }
 
   async function handleContinue() {
     if (services.length === 0) {
@@ -111,13 +124,16 @@ export function ServicesStep() {
     setSaving(true);
     setError("");
     try {
-      for (const s of services) {
-        await createService.mutateAsync({
+      // Only save services that aren't in the DB yet, so going Back and
+      // pressing Continue again doesn't create duplicates.
+      for (const s of services.filter((sv) => !sv.savedId)) {
+        const created = await createService.mutateAsync({
           name: s.name,
           description: s.description || undefined,
           durationMinutes: s.durationMinutes,
           priceCents: s.priceCents,
         });
+        markServiceSaved(s.id, created.id);
       }
       setStep("agent");
     } catch (err) {
@@ -144,7 +160,8 @@ export function ServicesStep() {
                 </p>
               </div>
               <button
-                onClick={() => removeService(s.id)}
+                onClick={() => handleRemove(s)}
+                disabled={deleteService.isPending}
                 className="text-muted-foreground hover:text-destructive transition-colors ml-4"
                 aria-label="Remove"
               >

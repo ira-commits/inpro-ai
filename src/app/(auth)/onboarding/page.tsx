@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { OnboardingShell } from "@/components/onboarding/onboarding-shell";
 import Image from "next/image";
 import Link from "next/link";
+import { getOnboardingState } from "@/server/onboarding";
 
 export default async function OnboardingPage() {
   const supabase = await createClient();
@@ -10,6 +11,10 @@ export default async function OnboardingPage() {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+
+  // Resume from whatever is already saved
+  const state = await getOnboardingState(user.id);
+  if (state.nextStep === "done") redirect("/dashboard");
 
   // Pull LinkedIn data from Supabase user metadata
   const meta = user.user_metadata ?? {};
@@ -79,6 +84,25 @@ export default async function OnboardingPage() {
           </div>
 
           <OnboardingShell
+            initial={{
+              step: state.nextStep,
+              profile: state.consultant
+                ? {
+                    slug: state.consultant.slug,
+                    headline: state.consultant.headline ?? "",
+                    bio: state.consultant.bio ?? "",
+                    timezone: state.consultant.timezone ?? "America/New_York",
+                  }
+                : undefined,
+              services: state.services.map((s) => ({
+                id: s.id,
+                savedId: s.id,
+                name: s.name,
+                description: s.description ?? "",
+                durationMinutes: s.durationMinutes,
+                priceCents: s.priceCents,
+              })),
+            }}
             suggestedSlug={suggestedSlug}
             avatarUrl={avatarUrl}
             fullName={fullName}
