@@ -135,7 +135,7 @@ export function ServicesStep() {
         });
         markServiceSaved(s.id, created.id);
       }
-      setStep("agent");
+      setStep("calendar");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {

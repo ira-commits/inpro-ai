@@ -137,6 +137,18 @@ export const consultantsRouter = createTRPCRouter({
       }
     }),
 
+  setCalUsername: protectedProcedure
+    .input(z.object({ calUsername: z.string().regex(/^[A-Za-z0-9._-]{2,64}$/) }))
+    .mutation(async ({ ctx, input }) => {
+      const [updated] = await ctx.db
+        .update(consultants)
+        .set({ calUsername: input.calUsername })
+        .where(eq(consultants.userId, ctx.user.id))
+        .returning();
+      if (!updated) throw new TRPCError({ code: "NOT_FOUND" });
+      return updated;
+    }),
+
   publish: protectedProcedure.mutation(async ({ ctx }) => {
     const [updated] = await ctx.db
       .update(consultants)

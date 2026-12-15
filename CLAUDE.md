@@ -467,8 +467,9 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
    - [x] 3-step wizard: profile → services → agent
    - [x] Resume from saved progress (refresh / leave and come back)
    - [x] No duplicate services when going Back; unique profile URLs (`002_unique_consultant_slug.sql`)
-   - [ ] Availability: connect Cal.com during onboarding
-   - [ ] End onboarding at go-live (publish) instead of the dashboard
+   - [x] Calendar step: Cal.com username (optional, skippable)
+   - [x] Final Go live step (publish + LinkedIn share) instead of dropping on the dashboard
+   - [ ] Payouts: Stripe Connect step
 7. [x] Agent config UI (name, persona, knowledge base editor)
 8. [x] Claude agent chat endpoint (Vercel AI SDK, streaming)
 9. [x] RAG pipeline (embed knowledge → pgvector → inject into prompt)

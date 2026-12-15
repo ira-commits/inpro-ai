@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useOnboardingStore } from "@/store/onboarding";
 import { trpc } from "@/lib/trpc/client";
 import { useState } from "react";
@@ -24,12 +23,11 @@ const PERSONA_PRESETS = [
 ];
 
 export function AgentStep() {
-  const router = useRouter();
   const { agent, setAgent, setStep } = useOnboardingStore();
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const upsertAgent = trpc.agent.upsertConfig.useMutation({
-    onSuccess: () => router.push("/dashboard"),
+    onSuccess: () => setStep("golive"),
     onError: (err) => setErrors({ form: err.message }),
   });
 
@@ -125,7 +123,7 @@ export function AgentStep() {
       <div className="flex gap-3">
         <button
           type="button"
-          onClick={() => setStep("services")}
+          onClick={() => setStep("calendar")}
           className="flex-1 rounded-md border border-input bg-background px-4 py-2.5 text-sm font-medium hover:bg-accent transition-colors"
         >
           Back
@@ -135,7 +133,7 @@ export function AgentStep() {
           disabled={upsertAgent.isPending}
           className="flex-1 rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
         >
-          {upsertAgent.isPending ? "Finishing..." : "Go to dashboard"}
+          {upsertAgent.isPending ? "Saving..." : "Continue"}
         </button>
       </div>
     </form>
