@@ -5,7 +5,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { getOnboardingState } from "@/server/onboarding";
 
-export default async function OnboardingPage() {
+export default async function OnboardingPage({
+  searchParams,
+}: {
+  searchParams: { stripe?: string };
+}) {
   const supabase = await createClient();
   const {
     data: { user },
@@ -15,6 +19,11 @@ export default async function OnboardingPage() {
   // Resume from whatever is already saved
   const state = await getOnboardingState(user.id);
   if (state.nextStep === "done") redirect("/dashboard");
+
+  // Coming back from Stripe's hosted onboarding → show the payouts step again
+  const backFromStripe =
+    !!searchParams.stripe && !!state.consultant && state.services.length > 0;
+  const startStep = backFromStripe ? "payouts" : state.nextStep;
 
   // Pull LinkedIn data from Supabase user metadata
   const meta = user.user_metadata ?? {};
@@ -44,7 +53,7 @@ export default async function OnboardingPage() {
           </span>
         </Link>
         <span className="text-xs font-semibold uppercase tracking-widest text-gray-400">
-          5-step setup
+          6-step setup
         </span>
       </div>
 
@@ -82,14 +91,14 @@ export default async function OnboardingPage() {
             </h1>
             <p className="mt-1.5 text-sm text-gray-500">
               {fromLinkedIn
-                ? "Takes about 5 minutes. We've already pulled your info from LinkedIn."
-                : "Takes about 5 minutes."}
+                ? "Takes about 10 minutes. We've already pulled your info from LinkedIn."
+                : "Takes about 10 minutes."}
             </p>
           </div>
 
           <OnboardingShell
             initial={{
-              step: state.nextStep,
+              step: startStep,
               profile: state.consultant
                 ? {
                     slug: state.consultant.slug,

@@ -18,7 +18,7 @@ export function CalendarStep() {
   const [error, setError] = useState("");
 
   const save = trpc.consultants.setCalUsername.useMutation({
-    onSuccess: () => setStep("agent"),
+    onSuccess: () => setStep("payouts"),
     onError: (err) => setError(err.message),
   });
 
@@ -90,7 +90,7 @@ export function CalendarStep() {
 
       <button
         type="button"
-        onClick={() => setStep("agent")}
+        onClick={() => setStep("payouts")}
         className="w-full text-center text-xs font-medium text-gray-400 hover:text-gray-600"
       >
         Skip for now. My AI will collect times by email instead.

@@ -123,7 +123,7 @@ export function AgentStep() {
       <div className="flex gap-3">
         <button
           type="button"
-          onClick={() => setStep("calendar")}
+          onClick={() => setStep("payouts")}
           className="flex-1 rounded-md border border-input bg-background px-4 py-2.5 text-sm font-medium hover:bg-accent transition-colors"
         >
           Back

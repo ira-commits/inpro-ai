@@ -6,6 +6,7 @@ export type OnboardingStepId =
   | "profile"
   | "services"
   | "calendar"
+  | "payouts"
   | "agent"
   | "golive"
   | "done";
@@ -27,8 +28,13 @@ export async function getOnboardingState(userId: string) {
   let nextStep: OnboardingStepId = "done";
   if (!consultant || !consultant.headline) nextStep = "profile";
   else if (services.length === 0) nextStep = "services";
-  // Calendar is optional: if they skipped it, resume at the agent step
-  else if (!agent) nextStep = consultant.calUsername ? "agent" : "calendar";
+  // Calendar and payouts are optional; resume at the first one not done yet
+  else if (!agent) {
+    const hasPaidServices = services.some((s) => s.priceCents > 0);
+    if (!consultant.calUsername) nextStep = "calendar";
+    else if (hasPaidServices && !consultant.stripeAccountId) nextStep = "payouts";
+    else nextStep = "agent";
+  }
 
   return { consultant: consultant ?? null, services, agent, nextStep };
 }

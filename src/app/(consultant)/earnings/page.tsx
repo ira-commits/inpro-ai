@@ -1,3 +1,5 @@
+import { ConnectStripeButton } from "@/components/consultant/connect-stripe-button";
+
 export default function EarningsPage() {
   return (
     <div className="p-8 max-w-4xl">
@@ -7,9 +9,7 @@ export default function EarningsPage() {
       </div>
       <div className="rounded-lg border border-dashed border-border p-12 text-center">
         <p className="text-muted-foreground text-sm">Connect Stripe to start tracking earnings.</p>
-        <button className="mt-4 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors opacity-50 cursor-not-allowed">
-          Connect Stripe — coming soon
-        </button>
+        <ConnectStripeButton />
       </div>
     </div>
   );

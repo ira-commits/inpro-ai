@@ -7,6 +7,7 @@ import { ProfileStep } from "./profile-step";
 import { ServicesStep } from "./services-step";
 import { AgentStep } from "./agent-step";
 import { CalendarStep } from "./calendar-step";
+import { PayoutsStep } from "./payouts-step";
 import { GoLiveStep } from "./go-live-step";
 
 const STEP_TITLES: Record<string, { title: string; subtitle: string }> = {
@@ -21,6 +22,10 @@ const STEP_TITLES: Record<string, { title: string; subtitle: string }> = {
   calendar: {
     title: "Connect your calendar",
     subtitle: "So your AI can offer clients your real open times.",
+  },
+  payouts: {
+    title: "Get paid",
+    subtitle: "Connect Stripe so client payments land in your bank.",
   },
   agent: {
     title: "Configure your AI agent",
@@ -87,6 +92,7 @@ export function OnboardingShell({
         )}
         {step === "services" && <ServicesStep />}
         {step === "calendar" && <CalendarStep />}
+        {step === "payouts" && <PayoutsStep />}
         {step === "agent" && <AgentStep />}
         {step === "golive" && <GoLiveStep fullName={fullName} />}
       </div>
