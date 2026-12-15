@@ -469,7 +469,7 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
    - [x] No duplicate services when going Back; unique profile URLs (`002_unique_consultant_slug.sql`)
    - [x] Calendar step: Cal.com username (optional, skippable)
    - [x] Final Go live step (publish + LinkedIn share) instead of dropping on the dashboard
-   - [ ] Payouts: Stripe Connect step
+   - [x] Payouts: Stripe Connect Express step (optional, also on Earnings)
 7. [x] Agent config UI (name, persona, knowledge base editor)
 8. [x] Claude agent chat endpoint (Vercel AI SDK, streaming)
 9. [x] RAG pipeline (embed knowledge → pgvector → inject into prompt)

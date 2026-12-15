@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-export type OnboardingStep = "profile" | "services" | "calendar" | "agent" | "golive" | "done";
+export type OnboardingStep = "profile" | "services" | "calendar" | "payouts" | "agent" | "golive" | "done";
 
 export interface ServiceDraft {
   id: string; // local draft id

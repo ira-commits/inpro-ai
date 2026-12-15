@@ -4,6 +4,7 @@ const STEPS = [
   { id: "profile", label: "Profile" },
   { id: "services", label: "Services" },
   { id: "calendar", label: "Calendar" },
+  { id: "payouts", label: "Payouts" },
   { id: "agent", label: "Your AI" },
   { id: "golive", label: "Go live" },
 ] as const;
@@ -68,7 +69,7 @@ export function StepIndicator({ current }: StepIndicatorProps) {
             {i < STEPS.length - 1 && (
               <div
                 className={cn(
-                  "mx-1.5 mb-5 h-px w-8 transition-colors",
+                  "mx-1 mb-5 h-px w-5 transition-colors",
                   i < currentIndex ? "bg-primary" : "bg-border"
                 )}
               />
