@@ -6,6 +6,8 @@ import { StepIndicator } from "./step-indicator";
 import { ProfileStep } from "./profile-step";
 import { ServicesStep } from "./services-step";
 import { AgentStep } from "./agent-step";
+import { CalendarStep } from "./calendar-step";
+import { GoLiveStep } from "./go-live-step";
 
 const STEP_TITLES: Record<string, { title: string; subtitle: string }> = {
   profile: {
@@ -16,9 +18,17 @@ const STEP_TITLES: Record<string, { title: string; subtitle: string }> = {
     title: "What do you offer?",
     subtitle: "Add the services clients can book with you.",
   },
+  calendar: {
+    title: "Connect your calendar",
+    subtitle: "So your AI can offer clients your real open times.",
+  },
   agent: {
     title: "Configure your AI agent",
     subtitle: "Your AI will chat with clients and book sessions on your behalf.",
+  },
+  golive: {
+    title: "You're ready to go live",
+    subtitle: "Publish your page and your AI starts taking clients.",
   },
 };
 
@@ -28,6 +38,7 @@ interface OnboardingShellProps {
     step: OnboardingStep;
     profile?: { slug: string; headline: string; bio: string; timezone: string };
     services: ServiceDraft[];
+    calUsername?: string;
   };
   suggestedSlug?: string;
   avatarUrl?: string | null;
@@ -49,6 +60,7 @@ export function OnboardingShell({
       step: initial.step,
       profile: initial.profile ?? (suggestedSlug ? { slug: suggestedSlug } : undefined),
       services: initial.services,
+      calUsername: initial.calUsername,
     });
     setReady(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -74,7 +86,9 @@ export function OnboardingShell({
           <ProfileStep avatarUrl={avatarUrl} fullName={fullName} />
         )}
         {step === "services" && <ServicesStep />}
+        {step === "calendar" && <CalendarStep />}
         {step === "agent" && <AgentStep />}
+        {step === "golive" && <GoLiveStep fullName={fullName} />}
       </div>
     </div>
   );

@@ -2,7 +2,13 @@ import { eq } from "drizzle-orm";
 import { db } from "@/server/db";
 import { consultants } from "@/server/db/schema";
 
-export type OnboardingStepId = "profile" | "services" | "agent" | "done";
+export type OnboardingStepId =
+  | "profile"
+  | "services"
+  | "calendar"
+  | "agent"
+  | "golive"
+  | "done";
 
 /**
  * Loads what a consultant has already saved during onboarding and works out
@@ -21,7 +27,8 @@ export async function getOnboardingState(userId: string) {
   let nextStep: OnboardingStepId = "done";
   if (!consultant || !consultant.headline) nextStep = "profile";
   else if (services.length === 0) nextStep = "services";
-  else if (!agent) nextStep = "agent";
+  // Calendar is optional: if they skipped it, resume at the agent step
+  else if (!agent) nextStep = consultant.calUsername ? "agent" : "calendar";
 
   return { consultant: consultant ?? null, services, agent, nextStep };
 }

@@ -21,6 +21,8 @@ export default async function OnboardingPage() {
   const fullName: string | null = meta.full_name ?? meta.name ?? null;
   const avatarUrl: string | null = meta.avatar_url ?? meta.picture ?? null;
 
+  const fromLinkedIn = user.app_metadata?.provider === "linkedin_oidc";
+
   // Suggest a slug from their LinkedIn name
   const suggestedSlug = fullName
     ? fullName
@@ -42,7 +44,7 @@ export default async function OnboardingPage() {
           </span>
         </Link>
         <span className="text-xs font-semibold uppercase tracking-widest text-gray-400">
-          3-step setup
+          5-step setup
         </span>
       </div>
 
@@ -76,10 +78,12 @@ export default async function OnboardingPage() {
               Welcome — let&apos;s get you set up
             </div>
             <h1 className="text-[22px] font-bold text-[#1a2744] tracking-tight leading-tight">
-              Your AI is 3 steps away
+              Your AI is a few minutes away
             </h1>
             <p className="mt-1.5 text-sm text-gray-500">
-              Takes under 3 minutes. We&apos;ve already pulled your info from LinkedIn.
+              {fromLinkedIn
+                ? "Takes about 5 minutes. We've already pulled your info from LinkedIn."
+                : "Takes about 5 minutes."}
             </p>
           </div>
 
@@ -94,6 +98,7 @@ export default async function OnboardingPage() {
                     timezone: state.consultant.timezone ?? "America/New_York",
                   }
                 : undefined,
+              calUsername: state.consultant?.calUsername ?? undefined,
               services: state.services.map((s) => ({
                 id: s.id,
                 savedId: s.id,

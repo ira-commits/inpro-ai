@@ -3,7 +3,9 @@ import { cn } from "@/lib/utils";
 const STEPS = [
   { id: "profile", label: "Profile" },
   { id: "services", label: "Services" },
+  { id: "calendar", label: "Calendar" },
   { id: "agent", label: "Your AI" },
+  { id: "golive", label: "Go live" },
 ] as const;
 
 type StepId = (typeof STEPS)[number]["id"];
@@ -66,7 +68,7 @@ export function StepIndicator({ current }: StepIndicatorProps) {
             {i < STEPS.length - 1 && (
               <div
                 className={cn(
-                  "mx-2 mb-5 h-px w-16 transition-colors",
+                  "mx-1.5 mb-5 h-px w-8 transition-colors",
                   i < currentIndex ? "bg-primary" : "bg-border"
                 )}
               />
