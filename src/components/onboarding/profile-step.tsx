@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useOnboardingStore } from "@/store/onboarding";
 import { trpc } from "@/lib/trpc/client";
@@ -30,8 +30,24 @@ export function ProfileStep({ avatarUrl, fullName }: ProfileStepProps) {
 
   const upsert = trpc.consultants.upsertProfile.useMutation({
     onSuccess: () => setStep("services"),
-    onError: (err) => setErrors({ form: err.message }),
+    onError: (err) =>
+      setErrors(
+        err.data?.code === "CONFLICT" ? { slug: err.message } : { form: err.message }
+      ),
   });
+
+  // Check the URL is free while they type (debounced)
+  const [debouncedSlug, setDebouncedSlug] = useState(profile.slug);
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSlug(profile.slug), 400);
+    return () => clearTimeout(t);
+  }, [profile.slug]);
+  const slugCheckable = /^[a-z0-9-]{3,50}$/.test(debouncedSlug);
+  const slugCheck = trpc.consultants.isSlugAvailable.useQuery(
+    { slug: debouncedSlug },
+    { enabled: slugCheckable }
+  );
+  const slugTaken = slugCheckable && slugCheck.data?.available === false;
 
   function validate() {
     const e: Record<string, string> = {};
@@ -39,6 +55,7 @@ export function ProfileStep({ avatarUrl, fullName }: ProfileStepProps) {
     else if (!/^[a-z0-9-]+$/.test(profile.slug))
       e.slug = "Only lowercase letters, numbers, and hyphens";
     else if (profile.slug.length < 3) e.slug = "At least 3 characters";
+    else if (slugTaken) e.slug = "That URL is already taken. Try another one.";
     if (!profile.headline) e.headline = "Required — tell clients what you do";
     return e;
   }
@@ -107,6 +124,10 @@ export function ProfileStep({ avatarUrl, fullName }: ProfileStepProps) {
         </div>
         {errors.slug ? (
           <p className="mt-1 text-xs text-red-500">{errors.slug}</p>
+        ) : slugTaken && debouncedSlug === profile.slug ? (
+          <p className="mt-1 text-xs text-red-500">
+            That URL is already taken. Try another one.
+          </p>
         ) : profile.slug ? (
           <p className="mt-1 text-xs text-gray-400">
             Your page: inpro.ai/<span className="font-medium text-[#204ecf]">{profile.slug}</span>

@@ -1,8 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { db } from "@/server/db";
-import { consultants, users } from "@/server/db/schema";
-import { eq } from "drizzle-orm";
+import { users } from "@/server/db/schema";
+import { getOnboardingState } from "@/server/onboarding";
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
@@ -42,12 +42,10 @@ export async function GET(request: NextRequest) {
           },
         });
 
-      // Check if consultant profile exists — if not, send to onboarding
-      const existing = await db.query.consultants.findFirst({
-        where: eq(consultants.userId, u.id),
-      });
-
-      const next = existing ? "/dashboard" : "/onboarding";
+      // Send anyone who hasn't finished every onboarding step back into it,
+      // so leaving halfway doesn't drop them on an empty dashboard.
+      const { nextStep } = await getOnboardingState(u.id);
+      const next = nextStep === "done" ? "/dashboard" : "/onboarding";
       return NextResponse.redirect(`${origin}${next}`);
     }
   }

@@ -455,19 +455,24 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 
 ## Current Build Status
 
-**Phase:** Not started — project setup pending
+**Phase:** Phase 1 in progress (status refreshed 2026-12-15 from the code on `main`)
 
-**Phase 1 tasks (start here):**
-1. [ ] Init Next.js 14 with App Router, TypeScript strict, Tailwind
-2. [ ] Install and configure: shadcn/ui, Drizzle, tRPC, Zustand, TanStack Query
-3. [ ] Set up Supabase project + enable pgvector extension
-4. [ ] Write Drizzle schema (all tables above) + run first migration
-5. [ ] Configure Supabase Auth (Google OAuth + magic link)
+**Phase 1 tasks:**
+1. [x] Init Next.js 14 with App Router, TypeScript strict, Tailwind
+2. [x] Install and configure: shadcn/ui, Drizzle, tRPC, Zustand, TanStack Query
+3. [x] Set up Supabase project + enable pgvector extension (`001_pgvector.sql`)
+4. [x] Write Drizzle schema (all tables above) + run first migration
+5. [x] Configure Supabase Auth (LinkedIn OIDC + magic link)
 6. [ ] Consultant onboarding flow (profile, services, pricing, availability)
-7. [ ] Agent config UI (name, persona, knowledge base editor)
-8. [ ] Claude agent chat endpoint (Vercel AI SDK, streaming)
-9. [ ] RAG pipeline (embed knowledge → pgvector → inject into prompt)
-10. [ ] Client chat widget (embeddable iframe)
+   - [x] 3-step wizard: profile → services → agent
+   - [x] Resume from saved progress (refresh / leave and come back)
+   - [x] No duplicate services when going Back; unique profile URLs (`002_unique_consultant_slug.sql`)
+   - [ ] Availability: connect Cal.com during onboarding
+   - [ ] End onboarding at go-live (publish) instead of the dashboard
+7. [x] Agent config UI (name, persona, knowledge base editor)
+8. [x] Claude agent chat endpoint (Vercel AI SDK, streaming)
+9. [x] RAG pipeline (embed knowledge → pgvector → inject into prompt)
+10. [x] Client chat widget (embeddable iframe)
 11. [ ] Agent tools: check_availability + create_booking (Cal.com)
 12. [ ] Stripe Connect onboarding + payment on booking
 

@@ -67,7 +67,7 @@ export const consultants = pgTable("consultants", {
   userId: uuid("user_id")
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
-  slug: text("slug").notNull(),
+  slug: text("slug").notNull().unique(),
   bio: text("bio"),
   headline: text("headline"),
   timezone: text("timezone").default("America/New_York"),

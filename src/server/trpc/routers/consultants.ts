@@ -1,8 +1,10 @@
 import { z } from "zod";
-import { eq, ilike, or, and } from "drizzle-orm";
+import { eq, ilike, or, and, ne } from "drizzle-orm";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "../trpc";
 import { consultants, services, agents, users } from "@/server/db/schema";
 import { TRPCError } from "@trpc/server";
+
+const SLUG_TAKEN = "That URL is already taken. Try another one.";
 
 export const consultantsRouter = createTRPCRouter({
   getBySlug: publicProcedure
@@ -78,6 +80,16 @@ export const consultantsRouter = createTRPCRouter({
     return consultant ?? null;
   }),
 
+  isSlugAvailable: protectedProcedure
+    .input(z.object({ slug: z.string().min(3).max(50) }))
+    .query(async ({ ctx, input }) => {
+      const taken = await ctx.db.query.consultants.findFirst({
+        where: and(eq(consultants.slug, input.slug), ne(consultants.userId, ctx.user.id)),
+        columns: { id: true },
+      });
+      return { available: !taken };
+    }),
+
   upsertProfile: protectedProcedure
     .input(
       z.object({
@@ -89,24 +101,40 @@ export const consultantsRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
+      const slugTaken = await ctx.db.query.consultants.findFirst({
+        where: and(eq(consultants.slug, input.slug), ne(consultants.userId, ctx.user.id)),
+        columns: { id: true },
+      });
+      if (slugTaken) {
+        throw new TRPCError({ code: "CONFLICT", message: SLUG_TAKEN });
+      }
+
       const existing = await ctx.db.query.consultants.findFirst({
         where: eq(consultants.userId, ctx.user.id),
       });
 
-      if (existing) {
-        const [updated] = await ctx.db
-          .update(consultants)
-          .set(input)
-          .where(eq(consultants.userId, ctx.user.id))
-          .returning();
-        return updated;
-      }
+      try {
+        if (existing) {
+          const [updated] = await ctx.db
+            .update(consultants)
+            .set(input)
+            .where(eq(consultants.userId, ctx.user.id))
+            .returning();
+          return updated;
+        }
 
-      const [created] = await ctx.db
-        .insert(consultants)
-        .values({ ...input, userId: ctx.user.id })
-        .returning();
-      return created;
+        const [created] = await ctx.db
+          .insert(consultants)
+          .values({ ...input, userId: ctx.user.id })
+          .returning();
+        return created;
+      } catch (err) {
+        // Two people grabbed the same URL at the same moment → unique constraint
+        if ((err as { code?: string }).code === "23505") {
+          throw new TRPCError({ code: "CONFLICT", message: SLUG_TAKEN });
+        }
+        throw err;
+      }
     }),
 
   publish: protectedProcedure.mutation(async ({ ctx }) => {
